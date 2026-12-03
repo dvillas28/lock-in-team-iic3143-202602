@@ -1,16 +1,86 @@
-# Guion de exposición y demo
+# AcademiX · Guion de exposición y demo
 
-Duración objetivo de 30 minutos. Los tramos son presupuestos para el presentador. Las mediciones de ejecución se registran en el [ensayo](../cierre/ensayo-remoto.md). Mantener abiertas las sesiones privadas por rol en contextos separados, en UC y UTFSM. Reservar cursos nuevos por institución y dos evaluaciones por curso. Abrir health y ready antes de exponer. Escalonar los ingresos para evitar el límite de autenticación. Mantener a mano el [respaldo local](../cierre/respaldo-local.md).
+| Quién | Láminas | Minutos | Qué preparar |
+| --- | --- | --- | --- |
+| Seba | 1–3 | 0–3 | Apertura, arquitectura y modelo de datos |
+| Julián | 4–6 | 3–7 | Calidad del código y rendimiento |
+| Matías | 7–9 | 7–10 | Alcance entregado y retrospectiva |
+| Daniel | 10 y navegador | 10–30 | Demo por rol en UC y UTFSM, y cierre |
 
-| Minuto | Diapositiva | Qué decir o hacer y qué debe verse |
+Los tiempos son referencias para ensayar. Las frases entre comillas se pueden adaptar al hablar.
+
+## Seba · 1–3
+
+### 1. De una evaluación a una nota publicada · 0–1
+
+- Apunta a la nota en la captura del estudiante UC. Plantea la pregunta que Daniel retomará al publicar.
+
+“Somos el equipo Lock In. Esta es la pantalla que ve un estudiante después de que su docente publica una nota. Parece un resultado sencillo, pero ¿qué tuvo que pasar para que la persona correcta viera esa nota en el momento correcto? En AcademiX seguimos ese recorrido desde el curso hasta el promedio, en dos universidades que comparten la plataforma.”
+
+### 2. Render, Neon y servicios externos · 1–2
+
+- Sigue una descarga con el dedo desde el navegador hasta la API, la base de datos y el archivo privado.
+
+“Supongamos que alguien de la UC quiere descargar un apunte. Entra por el dominio de su universidad y ve la interfaz de Next.js. Cuando pide el archivo, la API de NestJS valida su sesión y comprueba su pertenencia, rol y sección. En PostgreSQL, las políticas por fila limitan los datos a la institución correspondiente. El apunte está en S3 privado y pasa por ese control para llegar al estudiante. En el diagrama también aparece Resend, que usamos para las invitaciones.”
+
+### 3. De la pertenencia al historial de notas · 2–3
+
+- Señala matrícula, quiz, ítem y nota. Termina en revisión y entrega la palabra a Julián.
+
+“Sigamos al mismo estudiante. Su pertenencia lo vincula con la universidad y su matrícula le da acceso a una sección concreta. Cuando envía un quiz, el sistema lo corrige y asocia la nota a un ítem del libro. El docente ya puede revisarla. El estudiante la ve cuando el docente la publica. Si después hay una corrección, queda el historial. Julián les va a contar cómo probamos ese recorrido y qué medimos desde el navegador.”
+
+## Julián · 4–6
+
+### 4. Qué mejoramos en E4 · 3–5
+
+- SonarQube, 25 avisos a 0. Trivy, 10 hallazgos a 0 en el alcance auditado. Da un ejemplo de cada uno.
+- Explica qué cubren las pruebas y por qué todavía aparece una D en SonarCloud.
+
+“Un ejemplo concreto fue la navegación con teclado. Corregimos trece regiones con desplazamiento para que se pudieran recorrer sin mouse. Esa fue parte de la revisión manual con SonarQube, donde pasamos de 25 avisos a cero. Con Trivy revisamos dependencias e imágenes, actualizamos paquetes como zlib y bajamos de diez hallazgos a cero en ese análisis. El escaneo excluía dependencias de desarrollo.
+
+“Para probar el comportamiento usamos integración con PostgreSQL real, pruebas de frontend y recorridos completos en tres navegadores. Los informes de Sonar y Trivy siguen visibles en controles separados del resultado obligatorio de CI. Hay un dato que vale la pena distinguir: SonarCloud evaluó la mantenibilidad del código nuevo y le puso D. El cero de la auditoría manual y la D corresponden a análisis distintos.”
+
+### 5. Login público y navegación en sesión · 5–6
+
+- Izquierda, aparición del contenido en móvil. Derecha, clic hasta que termina la actividad de red en escritorio.
+
+“Antes de entrar, lo importante para el estudiante es cuándo aparece el login. En la UC, el contenido principal apareció a los 1,05 segundos en móvil, tomando la mediana de tres mediciones. Ya dentro del curso hicimos otra prueba: abrimos los módulos en escritorio y contamos desde el clic hasta que la red quedó inactiva. Ese recorrido tomó 1,63 segundos y el contenido mantuvo su posición en pantalla.”
+
+### 6. Carga, respuesta y estabilidad · 6–7
+
+- Interpreta cada cifra desde la experiencia del usuario. Señala la página de inicio como mejora pendiente.
+
+“En la serie de cinco cargas, el contenido principal del login apareció en 1,06 segundos. Eso mide el LCP. La página de inicio llegó a 3,2 segundos porque el título aparece al hidratar la página. También medimos cuánto tarda la pantalla en responder a una interacción: el INP fue de 44 milisegundos en el login y 32 dentro de la sesión. El CLS de 0,022 recoge un pequeño desplazamiento del aviso inferior. Son resultados de laboratorio. Cada PR se compara con dev para detectar retrocesos. Matías, ¿hasta dónde llegamos con el plan?”
+
+## Matías · 7–9
+
+### 7. Cumplimos el plan en la UC y la UTFSM · 7–8
+
+- 77 horas estimadas, 26 tareas, semanas 5 a 7. Ilustra el alcance con una prueba y un ejemplo de lo que quedó fuera.
+
+“Planificamos 26 tareas, con una estimación de 77 horas. El compromiso cubría 16 casos de uso y lo verificamos en ambas universidades: entrar a un curso, consultar material, rendir un quiz y llegar a la nota publicada. Para decidir si manteníamos los archivos, subimos y descargamos el mismo TXT en ambas instituciones y comprobamos su contenido. También entregamos tareas con adjuntos, calendario de plazos y notas ponderadas. La integración con calendarios externos quedó fuera del plan.”
+
+### 8. Decisiones que funcionaron · 8–9
+
+- Une dos decisiones con sus efectos. Primero el flujo docente–estudiante. Luego el aislamiento entre universidades.
+
+“Recortar el alcance nos permitió llegar a E3 con un recorrido completo: un docente podía crear un quiz y su estudiante podía terminar viendo la nota. Sobre ese recorrido agregamos tareas y grupos de notas. También cambiamos a tiempo una decisión de arquitectura. Habíamos partido con una base por universidad. En tres días pasamos a un esquema compartido con políticas por fila y desde la semana tres pudimos probar el aislamiento.”
+
+### 9. Lo que cambiaríamos · 9–10
+
+- Recorre las cuatro filas desde el problema hasta la decisión que tomarían hoy. Da el pase a Daniel.
+
+“Tuvimos que migrar la base dos veces en dos semanas. Hoy partiríamos con un respaldo y ensayaríamos cómo recuperarlo. En CI, cambios de interfaz y de modelo nos costaron cinco reparaciones de pruebas de punta a punta. Usaríamos pruebas de integración y contrato para bloquear cambios, y correríamos el recorrido amplio antes de cada versión. También diseñaríamos antes las altas de usuarios: por postergarlas, la demo dependió de cuentas precargadas. Y alimentaríamos el bot revisor con los contratos vigentes, porque las tres alertas que revisamos eran falsas. Daniel, muéstranos ahora cuándo aparece la nota para el estudiante.”
+
+## Daniel · 10 y demo en vivo · 10–30
+
+- Parte con la lámina 10, cambia al navegador y anuncia cada cambio de rol o universidad.
+- Antes de exponer, abre health y ready y prepara sesiones privadas separadas en UC y UTFSM. Reserva cursos nuevos y dos quizzes por curso. Escalona los ingresos. Ten a mano el [ensayo remoto](../cierre/ensayo-remoto.md) y el [respaldo local](../cierre/respaldo-local.md).
+
+“Vamos a seguir una evaluación desde los dos lados. Primero voy a preparar el curso como administrador. Después voy a alternar entre docente y estudiante. Fíjense en la pantalla del estudiante justo después de enviar el quiz y otra vez después de publicar la nota.”
+
+| Minuto | Tramo | Acción y señal que debe ver el público |
 | --- | --- | --- |
-| 0–1 | 1 | Presentar la pregunta del MVP. ¿Puede un estudiante recibir su nota sin ver resultados ajenos ni borradores? |
-| 1–3 | 2–3 | Seguir el JWT hasta la transacción con RLS. Mostrar dónde se unen usuario, institución y sección. Seguir un quiz hasta la nota y su revisión. |
-| 3–5 | 4 | Contar qué cambió en E4: auditamos con SonarQube y Trivy, corregimos los hallazgos y separamos sus gates del control obligatorio. Explicar cómo se complementan integración con PostgreSQL real, pruebas frontend y E2E en tres navegadores. Contrastar la auditoría manual con el gate D sobre código nuevo. Mencionar la exclusión de dependencias de desarrollo de Trivy. |
-| 5–6 | 5 | En el login móvil, el contenido principal apareció en 1,05 s (mediana de tres mediciones). Ya en sesión, un estudiante abrió los módulos desde su curso en escritorio: pasaron 1,63 s desde el clic hasta que la red quedó inactiva. |
-| 6–7 | 6 | LCP mide cuándo aparece lo principal: 1,06 s en el login móvil, bueno; el portal tarda 3,2 s porque su título se pinta al hidratar. INP mide la respuesta a interacciones reales: 44 ms, y 32 ms en sesión de estudiante. CLS mide desplazamientos: 0,022. TBT no reemplaza a INP. Son mediciones de laboratorio; cada PR las compara con `dev`. |
-| 7–8 | 7 | Las 77 h son la estimación de las semanas 5–7. Las 2 h de ensayo de la entrega anterior correspondían a la semana 4. Los 16 casos de uso comprometidos abarcan acceso y permisos, cursos y matrículas, módulos y materiales, quizzes, calificación automática, publicación y consulta de notas, seguimiento y auditoría. En las tareas, el estudiante puede entregar texto o adjuntar archivos para que el docente los revise y califique. Los módulos permiten enlazar quizzes y el calendario reúne los plazos de quizzes y tareas. También agregamos ponderaciones por grupo de notas, historial de correcciones, edición de perfiles, altas masivas por CSV, historial de auditoría e indicadores de carga. Explicar cómo se validó el archivo y qué quedó fuera por decisión. Consultar esfuerzo por responsable en el anexo de gestión. |
-| 8–10 | 8–9 | Lámina 8: recorte de alcance, vertical end-to-end y cambio de sharding a RLS. Lámina 9: proveedor único, CI acoplado, onboarding postergado y bot revisor. En cada punto decir decisión, efecto y qué haríamos distinto. |
 | 10–13 | 10 · acceso y estructura | En UC y UTFSM, abrir como admin; crear curso nuevo y sección, asignar docente, ayudante y estudiante de prueba. Abrir el curso con cada rol y comparar acciones disponibles. |
 | 13–16 | 10 · material | Docente crea módulo, ordena recursos, añade Markdown y TXT, publica. Estudiante abre lector y descarga TXT. Alternar las dos ventanas institucionales. |
 | 16–20 | 10 · quiz | Docente publica dos quizzes de una pregunta. Estudiante guarda y cancela el primero; comprobar ausencia de nota. En el segundo responde y envía. Docente muestra la corrección; estudiante sigue sin ver la nota. |
@@ -22,9 +92,8 @@ Duración objetivo de 30 minutos. Los tramos son presupuestos para el presentado
 
 Los anexos 11–27 quedan disponibles para preguntas. Ante una caída, cambiar al respaldo e identificar el entorno en voz alta. Si un paso solo puede mostrarse mediante captura, declararlo y registrarlo como pendiente en vivo. Crear un identificador nuevo por repetición para preservar intentos, notas y auditoría.
 
-## Notas para contar la historia con las imágenes
+**Frase de cierre, tras comprobar el resultado.** “Volvamos a la pregunta inicial. Al enviar el quiz, el sistema lo corrigió. Al publicarlo el docente, apareció la nota en la cuenta del estudiante y quedó registrada la publicación. Eso es lo que hay detrás de la pantalla que mostró Seba al principio. ¿Qué parte les gustaría revisar?”
 
-- **Arquitectura.** Arrancar desde una descarga que el público acaba de ver en la lámina. El dominio elige UC o UTFSM; la API valida el JWT y comprueba pertenencia y sección antes de entregar bytes. Neon guarda los metadatos y aplica RLS. S3 conserva el objeto privado. Resend interviene cuando se envía una invitación. Seguir las flechas entre el navegador, los dos servicios de Render y los proveedores externos. [Arquitectura final](../arquitectura.md)
-- **Datos.** Seguir un solo ejemplo: la matrícula habilita al estudiante en una sección; la entrega de un quiz produce una nota asociada al ítem del libro. Cambiar de vista al estudiante antes de publicarla explica por qué la corrección y la publicación son dos operaciones. [Modelo y cardinalidades](../modelo-datos.md)
-- **Calidad.** Lo nuevo de E4 es el ciclo auditar, corregir y separar gates. El número 0 corresponde a un análisis manual identificado. SonarCloud evaluó el código nuevo y le asignó una D en mantenibilidad. Explicar qué ejercicios cubren los tests y por qué el equipo conserva los dos resultados. [Informes y alcances](../cierre/calidad-para-ppt.md)
-- **Plan y análisis del proceso.** En ambas universidades subimos y descargamos el mismo TXT y comprobamos que su contenido se conservaba. Esa prueba respaldó la decisión de mantener los archivos en los módulos. En las láminas 8–9 hilar el relato: recortar estuvo bien, pero no dejamos diseñado cómo volver a incorporar lo administrativo. En la lámina 9, cerrar cada punto con lo que haríamos distinto. [Guía para la reunión](../cierre/retrospectiva.md)
+**Para preguntas.** Julián tiene las capturas de calidad (11–12), Daniel el resultado del ensayo (13), Matías los flujos por rol (14–16) y Seba los diagramas de datos (17–27).
+
+**Material para preparar cada bloque.** Seba puede ampliar el ejemplo de descarga y matrícula en la [arquitectura](../arquitectura.md) y el [modelo](../modelo-datos.md). Julián tiene los [alcances de las auditorías](../cierre/calidad-para-ppt.md) y las [mediciones](../cierre/rendimiento.md). Matías puede revisar el [esfuerzo por responsable](../cierre/gestion.md) y la [retrospectiva](../cierre/retrospectiva.md).
