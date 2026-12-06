@@ -1,6 +1,6 @@
 # Métricas del tablero
 
-Snapshots: 55 (2026-10-11 a 2026-12-05).
+Snapshots: 56 (2026-10-11 a 2026-12-06).
 
 ## Avance
 
